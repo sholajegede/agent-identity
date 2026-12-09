@@ -1,0 +1,32 @@
+---
+title: The Developer's Guide to AI Agent Identity
+description: Ten chapters on giving AI agents their own identity and access, each with the concept, a diagram, working Kinde code and the mistakes to avoid.
+---
+
+An AI agent that calls your API needs four answers from identity: who is acting, who it acts for, what it may do right now, and what it did. This guide works through each answer with code that runs on [Kinde](https://kinde.com), the identity provider every example uses.
+
+The concepts don't depend on Kinde. The same ideas apply to any provider that issues OAuth tokens, so each chapter names the standard behind a pattern before it shows the Kinde version.
+
+## Chapters
+
+<Cards>
+  <Card title="1. Agent identity" href="/guide/1">
+    One identity per agent per tenant, runs as correlation IDs, and the three modes every agent runs in.
+  </Card>
+</Cards>
+
+The chapters that follow, in order:
+
+2. Authenticating agents
+3. Authorization
+4. Delegation
+5. Agent to agent
+6. MCP servers
+7. Credentials
+8. Audit
+9. Production
+10. Building with Kinde
+
+## For coding agents
+
+The whole guide is available as plain text at [`/llms.txt`](https://sholajegede.com/agent-identity/llms.txt) and [`/llms-full.txt`](https://sholajegede.com/agent-identity/llms-full.txt). Each chapter also has a Markdown version: add `.md` to its URL.

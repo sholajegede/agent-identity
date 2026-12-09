@@ -1,0 +1,15 @@
+import type { MetadataRoute } from 'next';
+import { source } from '@/lib/source';
+import { siteUrl } from '@/lib/shared';
+
+export default function sitemap(): MetadataRoute.Sitemap {
+  return [
+    { url: siteUrl, changeFrequency: 'weekly', priority: 1 },
+    { url: `${siteUrl}/research`, changeFrequency: 'monthly', priority: 0.6 },
+    ...source.getPages().map((page) => ({
+      url: `${siteUrl}${page.url}`,
+      changeFrequency: 'weekly' as const,
+      priority: 0.8,
+    })),
+  ];
+}
