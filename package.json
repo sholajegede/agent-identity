@@ -1,0 +1,27 @@
+{
+  "name": "agent-identity",
+  "private": true,
+  "description": "Identity and access for AI agents: a package, a guide, reference apps and a benchmark, built on Kinde.",
+  "license": "MIT",
+  "author": "Shola Jegede <jegedeshola@gmail.com>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/sholajegede/agent-identity.git"
+  },
+  "homepage": "https://sholajegede.com/agent-identity",
+  "engines": {
+    "node": ">=20.9"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*",
+    "examples/*",
+    "integrations/*"
+  ],
+  "scripts": {
+    "dev": "npm run dev --workspace @agent-identity/guide",
+    "build": "npm run build --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present"
+  }
+}

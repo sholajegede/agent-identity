@@ -1,0 +1,37 @@
+# dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# build output
+.next/
+out/
+build/
+dist/
+.source/
+next-env.d.ts
+*.tsbuildinfo
+coverage/
+*.tgz
+
+# python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+
+# env and deploy
+.env
+.env*.local
+.vercel/
+
+# logs and os
+npm-debug.log*
+.DS_Store
+*.pem
+
+# local working files
+BUILD_PLAN.md
+BUILD_LOG.md
+CLAUDE.md
+AGENTS.md
