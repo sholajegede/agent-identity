@@ -18,7 +18,7 @@ export const gitConfig = {
 
 export const research = {
   tallyFormId: process.env.NEXT_PUBLIC_TALLY_FORM_ID ?? 'layGMN',
-  calLink: process.env.NEXT_PUBLIC_CAL_LINK ?? '',
+  calLink: process.env.NEXT_PUBLIC_CAL_LINK ?? 'sholajegede/agent-identity-research',
 };
 
 export function withBasePath(path: string) {
