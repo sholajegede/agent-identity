@@ -1,0 +1,135 @@
+---
+title: Agent identity
+description: What an AI agent's identity is, what it isn't, and the three modes that decide which credentials an agent holds.
+---
+
+When an agent calls your API, the request has to answer a simple question: who is acting? Most products answer it with whatever credential sits closest to the agent. That might be the signed-in user's token, one API key that every agent shares, or a single service account for the whole product.
+
+Each of those answers works in a demo, and each one breaks in production. If the agent uses the user's token, your logs can't separate what the agent did from what the person did. If every agent shares one key, you can't turn off one agent without breaking the others. And if one credential serves every tenant, a bug or a poisoned prompt can point the agent at another customer's data, and the credential lets it through.
+
+This chapter fixes the answer that every later chapter builds on.
+
+## One identity per agent per tenant
+
+An agent identity is one agent definition deployed for one tenant. Take a refund agent in a SaaS product with two customers, Acme and Globex. The refund agent that serves Acme is one identity. The refund agent that serves Globex is a second identity, with its own credentials.
+
+The tenant is part of the identity for three reasons:
+
+- **Revocation stays small.** When the Acme refund agent misbehaves, you revoke one identity. Globex never notices.
+- **The tenant can't drift.** The tenant comes from the token, so no prompt, tool argument or request body can move the agent to another customer.
+- **The blast radius has an edge.** A fooled agent can only reach what its identity can reach, and that is one tenant's data.
+
+The model, the prompt version and the deployment are attributes of the agent, not new identities. Changing the model doesn't change who answers for the action, so it doesn't need new credentials.
+
+## A run is a correlation ID
+
+A run is one execution of an agent: one task, start to finish. Runs are short, and a busy agent has thousands of them each day. So a run gets a correlation ID, not an identity.
+
+The run ID travels with the work. It goes in a request header, on every trace span and on every audit record. It lets you replay one task from the first tool call to the last. It never carries a credential, and no access check reads it.
+
+A credential per run would flood your identity provider, and revocation would have nothing stable to act on. The token lifetime already limits what one run can do.
+
+## The human travels as a separate token
+
+Some agents act for a person. A user asks the agent to refund an order and then closes the tab, and the agent finishes the work later. That agent needs to prove two separate facts: who it is, and who it acts for.
+
+So the request carries two tokens and a statement that links them:
+
+1. **The agent's own token** says who is acting.
+2. **The user's token** says who the agent acts for.
+3. **A signed delegation** from your application says this user gave this agent this task, with these scopes, until this time.
+
+The two tokens never merge. If the agent's identity rode inside the user's token, you couldn't revoke one without the other, and your audit log couldn't say which one acted. The delegation uses the `act` (actor) claim from [RFC 8693](https://www.rfc-editor.org/rfc/rfc8693), so the shape is a standard one, even though your application signs it. Chapter 4 covers delegation in depth.
+
+## The three modes
+
+Every agent runs in one of three modes. The mode decides which credentials the agent holds and what it may do.
+
+<ModesDiagram />
+
+| Mode | Credentials | What it may do |
+| --- | --- | --- |
+| In-app assistant | The user's token only | What the user may do, narrowed to the tools the app gives the assistant |
+| Background agent | Its own token for one tenant | What its identity is granted in that tenant |
+| Agent acting for a user | Its own token, the user's token and a delegation | The intersection of the user's permissions, the agent's grants and the delegation's scope |
+
+**In-app assistant.** A chat panel inside your product is the common case. The assistant runs inside the user's session and has no credential of its own. Your backend runs each tool call as the user, and the audit record notes that the assistant made the call.
+
+**Background agent.** A nightly reconciliation job or a support-ticket triage agent runs with no user present. It holds its own identity for one tenant and acts on its own grants.
+
+**Agent acting for a user.** The refund example from above belongs here. The agent holds its own identity, plus the user's token and the delegation, and it can only do what all three allow.
+
+In all three modes, the access decision runs in plain code. The model can ask for a tool call, but it can't grant one, and it never sees a token. Code checks the identity, the tenant, the scopes and the delegation before any tool runs.
+
+## With Kinde
+
+[Kinde](https://kinde.com) supplies the identity for each agent. Each agent identity is a machine-to-machine (M2M) application in your Kinde business, so each one gets its own client ID and secret. Two claims in its token name the agent and its tenant:
+
+| Claim | Holds | Where it comes from |
+| --- | --- | --- |
+| `agent_id` | The agent definition, for example `refund-agent` | An application property, stamped into the token by Kinde's [M2M token generation workflow](https://docs.kinde.com/workflows/example-workflows/m2m-token-generation-workflow/) |
+| `agent_org` | The tenant's Kinde org code | The same workflow |
+| `azp` | The M2M app's client ID | Kinde sets it on every M2M token |
+
+On Kinde's Plus and Scale plans, an [org-scoped M2M app](https://docs.kinde.com/machine-to-machine-applications/organization-scoped-m2m-apps/m2m-applications-for-organizations/) also carries a trusted `org_code` claim that the caller can't change. On every plan, the workflow route above puts the tenant in the token. Kinde's [M2M apps and token management tutorial](https://docs.kinde.com/workflows/workflow-tutorials/m2m-apps-and-token-management/) shows the property and workflow setup.
+
+The agent gets its token with the OAuth client credentials grant. The `audience` tells Kinde which API the token is for:
+
+```ts title="agent/token.ts"
+export async function getAgentToken() {
+  const response = await fetch(`${process.env.KINDE_ISSUER_URL}/oauth2/token`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+    body: new URLSearchParams({
+      grant_type: 'client_credentials',
+      client_id: process.env.AGENT_CLIENT_ID!,
+      client_secret: process.env.AGENT_CLIENT_SECRET!,
+      audience: 'https://api.example.com',
+    }),
+  });
+
+  if (!response.ok) throw new Error(`Token request failed with ${response.status}`);
+  const { access_token } = (await response.json()) as { access_token: string };
+  return access_token;
+}
+```
+
+Your API checks the signature against Kinde's published keys, then checks the agent claims against the tenant in the route. The tenant always comes from the token, never from the request body:
+
+```ts title="api/verify-agent.ts"
+import { createRemoteJWKSet, jwtVerify } from 'jose';
+
+const issuer = process.env.KINDE_ISSUER_URL!;
+const jwks = createRemoteJWKSet(new URL(`${issuer}/.well-known/jwks.json`));
+
+export async function verifyAgent(token: string, routeOrgCode: string) {
+  const { payload } = await jwtVerify(token, jwks, {
+    issuer,
+    audience: 'https://api.example.com',
+  });
+
+  if (typeof payload.agent_id !== 'string') throw new Error('Not an agent token');
+  if (payload.agent_org !== routeOrgCode) throw new Error('Agent belongs to another tenant');
+  if (payload.org_code !== undefined && payload.org_code !== payload.agent_org) {
+    throw new Error('Tenant claims disagree');
+  }
+
+  return {
+    agentId: payload.agent_id,
+    clientId: payload.azp as string,
+    tenant: payload.agent_org,
+  };
+}
+```
+
+## Common mistakes
+
+**Sharing one API key across agents.** You can't revoke one agent, and every log line names the same caller. Give each agent its own identity in each tenant.
+
+**Running a background agent on a stored user token.** The agent keeps the user's full permissions long after the user left, and the logs blame the user for what the agent did. A background agent uses its own identity. An agent that acts for a user carries a delegation.
+
+**One identity for every tenant.** The tenant then arrives in a parameter, and anything that can change the parameter can change the tenant. Put the tenant in the token.
+
+**A new identity for each run.** Your identity provider fills up with short-lived apps, and revocation can't keep up with them. Give a run an ID, not credentials.
+
+**Letting the model decide access.** A system prompt that says "only refund orders under $100" is a suggestion to the model, not a control. Put the rule in code that runs before the tool does.
