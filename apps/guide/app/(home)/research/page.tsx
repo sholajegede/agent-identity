@@ -19,9 +19,9 @@ const topics = [
 ];
 
 const promises = [
-  'I record a call only if you say yes at the start.',
-  'Notes are anonymised. You appear as a number, not a name.',
-  'I quote you only with your written OK.',
+  'I only record the call if you say yes at the start.',
+  'My notes are anonymised, so you show up as a number, not a name.',
+  'I only quote you if you say yes in writing.',
 ];
 
 export default function ResearchPage() {
@@ -42,7 +42,7 @@ export default function ResearchPage() {
         </div>
         <p className="self-end text-[18px] leading-[30px] text-soft md:pb-1">
           <span className="text-ink">I&apos;m talking to developers who build agents that call real APIs.</span>{' '}
-          What you tell me shapes the guide, the package and a public report on how teams handle agent identity.
+          What you tell me goes into the guide and into a public report on how teams handle agent identity.
         </p>
       </section>
 
@@ -51,7 +51,7 @@ export default function ResearchPage() {
           id="sign-up"
           label="Step one"
           title="Tell me about your agents."
-          lead="Two minutes of questions, so the call can start from what you're building."
+          lead="It takes about two minutes, and it means we can skip the basics and start from what you're building."
         />
         <div className="mt-10 grid gap-3 md:grid-cols-[1fr_1.5fr]">
           <div className="flex flex-col gap-3">

@@ -9,50 +9,50 @@ const repoUrl = `https://github.com/${gitConfig.user}/${gitConfig.repo}`;
 const modes = [
   {
     name: 'In-app assistant',
-    when: 'Runs inside a signed-in session, like a chat panel in your product.',
+    when: 'Lives inside a signed-in session, like the chat panel in your app.',
     holds: [{ label: 'User token', tone: 'signal' }],
     may: 'What the user may do, narrowed to the tools you give it.',
   },
   {
     name: 'Background agent',
-    when: 'Runs on a schedule or a queue with nobody signed in.',
+    when: 'Runs off a schedule or a queue while nobody is signed in.',
     holds: [{ label: 'Agent token', tone: 'ink' }],
-    may: 'What its own identity is granted in one tenant.',
+    may: 'Whatever its own identity is allowed to do in that one tenant.',
   },
   {
     name: 'Agent acting for a user',
-    when: 'A user starts the task, then closes the tab.',
+    when: 'A user starts a task, closes the tab, and the agent keeps going.',
     holds: [
       { label: 'Agent token', tone: 'ink' },
       { label: 'User token', tone: 'signal' },
       { label: 'Delegation', tone: 'signal' },
     ],
-    may: 'Only what the user, the agent and the delegation all allow.',
+    may: 'Only what the user, the agent and the delegation all agree on.',
   },
 ] as const;
 
 const parts = [
   {
     name: 'The guide',
-    detail: 'Ten chapters, each with the idea, a diagram, Kinde code and the common mistakes.',
+    detail: 'Ten chapters, each one explaining an idea with a diagram, the Kinde code and the mistakes people make.',
     status: 'Chapter 1 published',
     href: '/guide',
   },
   {
     name: 'kinde-agent-identity',
-    detail: 'The package for npm and PyPI: identity, authorize, delegate, mcp, connected and audit.',
+    detail: 'One package for TypeScript and Python that does the checks this guide describes.',
     status: 'In development',
     href: repoUrl,
   },
   {
     name: 'agent-identity-bench',
-    detail: 'Six agent-auth tasks that tests grade, run across coding agents and models.',
+    detail: 'Six agent-auth tasks with tests, which I run against different coding agents and models.',
     status: 'Tasks defined',
     href: `${repoUrl}/tree/main/bench`,
   },
   {
     name: 'Developer research',
-    detail: 'Interviews with teams building agents that call real APIs.',
+    detail: 'Thirty-minute calls with teams building agents, written up as a public report.',
     status: 'Open now',
     href: '/research',
   },
@@ -87,16 +87,16 @@ export default function HomePage() {
           </div>
         </div>
         <p className="self-end text-[18px] leading-[30px] text-soft md:pb-1">
-          <span className="text-ink">Agents call your APIs. They shouldn&apos;t borrow a user&apos;s token to do it.</span>{' '}
-          This guide shows how to give each agent its own identity in each tenant, carry the person it acts for
-          separately, and decide every tool call in plain code, with working examples on Kinde.
+          <span className="text-ink">Most agents call your API with a token they borrowed from a user.</span>{' '}
+          This guide shows how to give each agent an identity of its own instead, and how to check every tool
+          call before it runs. All the examples are working code on Kinde.
         </p>
       </section>
 
       <section aria-label="Try the access check" className="pb-24">
         <AccessCheck />
         <div className="mt-3 flex flex-wrap justify-between gap-2 text-[13px]">
-          <p className="text-ink">The model can ask for any tool. Code decides.</p>
+          <p className="text-ink">The model can ask for any tool, but the call only goes through if every check passes.</p>
           <p className="text-soft">Pick a request to see which check stops it.</p>
         </div>
       </section>
@@ -104,13 +104,12 @@ export default function HomePage() {
       <section aria-labelledby="questions" className="pb-24">
         <SectionHead
           id="questions"
-          label="The four questions"
-          title="What identity has to answer before a tool runs."
-          lead="An agent token alone answers the first one. The rest need the user, the delegation and a record of the call."
+          title="Four things to know before a tool runs."
+          lead="The agent's token answers the first one. For the other three you also need the user's token, a delegation and a log of every call."
           link={{ href: '/guide/1', text: 'Read chapter 1' }}
         />
         <div className="mt-10 grid gap-3 md:grid-cols-2">
-          <Well title="Who is acting?" body="The agent, with its own identity for one tenant. Never a shared key.">
+          <Well title="Who is acting?" body="The agent itself, using an identity that belongs to one tenant rather than a key your whole product shares.">
             <Claims
               heading="Agent token, decoded"
               rows={[
@@ -122,7 +121,7 @@ export default function HomePage() {
               ]}
             />
           </Well>
-          <Well title="Who is it acting for?" body="The user travels as their own token. A signed delegation ties the two together.">
+          <Well title="Who is it acting for?" body="The user comes along as a separate token. A delegation your app signs says which user gave this agent the task.">
             <Claims
               heading="Delegation, signed by your app"
               rows={[
@@ -135,7 +134,7 @@ export default function HomePage() {
               tone="signal"
             />
           </Well>
-          <Well title="What may it do right now?" body="Only what the user, the agent and the delegation all allow.">
+          <Well title="What may it do right now?" body="Only what the user, the agent and the delegation all allow. If any one of them says no, the call stops.">
             <Panel heading="Scopes for this request">
               <table className="w-full font-mono text-[12.5px]">
                 <thead>
@@ -154,7 +153,7 @@ export default function HomePage() {
               </table>
             </Panel>
           </Well>
-          <Well title="What did it do?" body="Every call leaves a record of the agent, the tenant, the run and the person behind it.">
+          <Well title="What did it do?" body="Every call gets logged with the agent, the tenant, the run and the person who started it.">
             <Panel heading="Audit trail, run 019b0a6e">
               <ul className="space-y-2 font-mono text-[12.5px]">
                 <Audit time="14:02:07" tool="orders.read" result="allow" />
@@ -169,8 +168,7 @@ export default function HomePage() {
       <section aria-labelledby="modes" className="pb-24">
         <SectionHead
           id="modes"
-          label="The three modes"
-          title="Where the agent runs decides what it holds."
+          title="Where an agent runs decides which tokens it holds."
           link={{ href: '/guide/1#the-three-modes', text: 'How the modes work' }}
         />
         <div className="mt-10 grid overflow-hidden rounded-[28px] bg-well md:grid-cols-3">
@@ -204,8 +202,7 @@ export default function HomePage() {
       <section aria-labelledby="parts" className="pb-24">
         <SectionHead
           id="parts"
-          label="In the open"
-          title="What this project ships."
+          title="What's in the project."
           link={{ href: repoUrl, text: 'View on GitHub' }}
         />
         <ul className="mt-8">
@@ -235,8 +232,8 @@ export default function HomePage() {
             Building agents that call real APIs?
           </h2>
           <p className="mt-2 max-w-lg text-[15px] leading-6 text-soft">
-            I&apos;m interviewing developers about how they handle agent identity today. Thirty minutes of your
-            setup shapes what the guide covers next.
+            I&apos;m talking to developers about how they handle agent identity today, and what I hear decides
+            what the guide covers next. It&apos;s a 30-minute call.
           </p>
         </div>
         <Link

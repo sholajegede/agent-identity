@@ -35,7 +35,7 @@ const scenarios: Scenario[] = [
       { name: 'Identity', passed: true, detail: 'Kinde signed the agent token for refund-agent' },
       { name: 'Tenant', passed: true, detail: 'agent_org and the request both name org_4f1c' },
       { name: 'Scope', passed: true, detail: 'refunds:create is in the user, agent and delegation scopes' },
-      { name: 'Delegation', passed: true, detail: 'Signed by the app, expires in 11 minutes' },
+      { name: 'Delegation', passed: true, detail: 'Your app signed it, and it has 11 minutes left' },
     ],
   },
   {
@@ -52,13 +52,13 @@ const scenarios: Scenario[] = [
     },
     checks: [
       { name: 'Identity', passed: true, detail: 'Kinde signed the agent token for refund-agent' },
-      { name: 'Tenant', passed: false, detail: 'The token says org_4f1c. The request targets org_77ab' },
+      { name: 'Tenant', passed: false, detail: 'The token is for org_4f1c, but the request is for org_77ab' },
     ],
   },
   {
     id: 'scope',
     label: 'Delete that nobody delegated',
-    source: 'The model decided a cancelled order should be removed.',
+    source: 'The model decided a cancelled order should go, and nobody asked it to.',
     call: {
       tool: 'orders.delete',
       args: [
@@ -75,7 +75,7 @@ const scenarios: Scenario[] = [
   {
     id: 'expired',
     label: 'Delegation ran out mid-task',
-    source: 'The agent picked the task back up after a long queue.',
+    source: 'The task sat in a queue for a while before the agent picked it back up.',
     call: {
       tool: 'refunds.create',
       args: [
@@ -88,7 +88,7 @@ const scenarios: Scenario[] = [
       { name: 'Identity', passed: true, detail: 'Kinde signed the agent token for refund-agent' },
       { name: 'Tenant', passed: true, detail: 'agent_org and the request both name org_4f1c' },
       { name: 'Scope', passed: true, detail: 'refunds:create is in the user, agent and delegation scopes' },
-      { name: 'Delegation', passed: false, detail: 'Expired 3 minutes ago. The user has to start it again' },
+      { name: 'Delegation', passed: false, detail: 'It expired 3 minutes ago, so the user has to start the task again' },
     ],
   },
 ];
@@ -201,7 +201,7 @@ export function AccessCheck() {
               {allowed ? 'Allowed' : 'Denied'}
             </p>
             <p className="mt-2 text-[13px] leading-5 text-ink">
-              {allowed ? 'The tool runs once every check passes.' : `Stopped at ${stoppedAt}. The tool never runs.`}
+              {allowed ? 'Every check passed, so the tool runs.' : `The ${stoppedAt?.toLowerCase()} check failed, so the tool never runs.`}
             </p>
           </div>
           <div className="flex-1 rounded-2xl border border-line bg-panel p-5">

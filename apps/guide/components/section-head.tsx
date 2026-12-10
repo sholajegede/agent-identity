@@ -9,7 +9,7 @@ export function SectionHead({
   link,
 }: {
   id: string;
-  label: string;
+  label?: string;
   title: string;
   lead?: ReactNode;
   link?: { href: string; text: string };
@@ -17,8 +17,8 @@ export function SectionHead({
   return (
     <header className="relative border-t border-line pt-6">
       <span aria-hidden className="absolute -top-px left-0 h-px w-6 bg-ink" />
-      <p className="text-[13px] font-medium text-soft">{label}</p>
-      <div className="mt-3 flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
+      {label ? <p className="mb-3 text-[13px] font-medium text-soft">{label}</p> : null}
+      <div className="flex flex-wrap items-end justify-between gap-x-8 gap-y-3">
         <h2 id={id} className="heading max-w-2xl text-[30px] text-ink sm:text-[34px]">
           {title}
         </h2>
