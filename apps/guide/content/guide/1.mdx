@@ -11,11 +11,11 @@ This chapter fixes the answer that every later chapter builds on.
 
 ## One identity per agent per tenant
 
-An agent identity is one agent definition deployed for one tenant. Take a refund agent in a SaaS product with two customers, Acme and Globex. The refund agent that serves Acme is one identity. The refund agent that serves Globex is a second identity, with its own credentials.
+An agent identity is one agent definition deployed for one tenant. Take a refund agent in a SaaS product with two customer organizations, `org_4f1c` and `org_77ab`. The refund agent that serves `org_4f1c` is one identity. The refund agent that serves `org_77ab` is a second identity, with its own credentials.
 
 The tenant is part of the identity for three reasons:
 
-- **Revocation stays small.** When the Acme refund agent misbehaves, you revoke one identity. Globex never notices.
+- **Revocation stays small.** When the refund agent for `org_4f1c` misbehaves, you revoke one identity. `org_77ab` never notices.
 - **The tenant can't drift.** The tenant comes from the token, so no prompt, tool argument or request body can move the agent to another customer.
 - **The blast radius has an edge.** A fooled agent can only reach what its identity can reach, and that is one tenant's data.
 

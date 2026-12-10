@@ -19,7 +19,7 @@ Every package, reference app, bench task and guide chapter in this repo depends 
 
 ### 1. One identity per agent per tenant
 
-An agent identity is one agent definition deployed for one tenant. The refund agent that serves Acme and the refund agent that serves Globex are two identities, each with its own credentials.
+An agent identity is one agent definition deployed for one tenant. The refund agent that serves tenant `org_4f1c` and the refund agent that serves tenant `org_77ab` are two identities, each with its own credentials.
 
 In Kinde, each identity is a machine-to-machine (M2M) application. The `identity` module creates it through the Management API and gives it two claims that every API in this repo reads:
 
