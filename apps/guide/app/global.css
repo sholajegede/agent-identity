@@ -2,24 +2,117 @@
 @import 'fumadocs-ui/css/neutral.css';
 @import 'fumadocs-ui/css/preset.css';
 
+
 @theme {
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
-}
 
-:root {
-  --color-fd-primary: oklch(0.55 0.2 264);
+  --color-paper: #f7f7f5;
+  --color-well: #eeeeeb;
+  --color-panel: #ffffff;
+  --color-line: #e3e3df;
+  --color-ink: #121417;
+  --color-soft: #6b7078;
+  --color-allow: #10734a;
+  --color-allow-tint: #e3f2ea;
+  --color-deny: #b3261e;
+  --color-deny-tint: #fbe7e5;
+  --color-signal: #2b59d9;
+  --color-signal-tint: #e6ecfb;
 }
 
 .dark {
-  --color-fd-primary: oklch(0.72 0.15 264);
+  --color-paper: #0e0f11;
+  --color-well: #17191c;
+  --color-panel: #1d1f23;
+  --color-line: #2a2d32;
+  --color-ink: #f1f1ee;
+  --color-soft: #9399a2;
+  --color-allow: #4cc38a;
+  --color-allow-tint: #14291f;
+  --color-deny: #f0776d;
+  --color-deny-tint: #2e1716;
+  --color-signal: #7d9cf2;
+  --color-signal-tint: #18213a;
+}
+
+:root {
+  --color-fd-background: var(--color-paper);
+  --color-fd-foreground: var(--color-ink);
+  --color-fd-muted-foreground: var(--color-soft);
+  --color-fd-card: var(--color-panel);
+  --color-fd-border: var(--color-line);
+  --color-fd-primary: var(--color-ink);
+  --color-fd-primary-foreground: var(--color-paper);
+  --color-fd-secondary: var(--color-well);
+  --color-fd-accent: var(--color-well);
+  --color-fd-muted: var(--color-well);
+  --color-fd-popover: var(--color-panel);
+  --color-fd-ring: var(--color-signal);
+}
+
+.dark {
+  --color-fd-background: var(--color-paper);
+  --color-fd-foreground: var(--color-ink);
+  --color-fd-muted-foreground: var(--color-soft);
+  --color-fd-card: var(--color-panel);
+  --color-fd-border: var(--color-line);
+  --color-fd-primary: var(--color-ink);
+  --color-fd-primary-foreground: var(--color-paper);
+  --color-fd-secondary: var(--color-well);
+  --color-fd-accent: var(--color-well);
+  --color-fd-muted: var(--color-well);
+  --color-fd-popover: var(--color-panel);
+  --color-fd-ring: var(--color-signal);
 }
 
 html {
   scrollbar-gutter: stable;
 }
 
+body {
+  font-feature-settings: 'ss01', 'cv11';
+}
+
 html > body[data-scroll-locked] {
   margin-right: 0px !important;
   --removed-body-scroll-bar-size: 0px !important;
+}
+
+.display {
+  font-weight: 520;
+  letter-spacing: -0.028em;
+  line-height: 1.02;
+}
+
+.heading {
+  font-weight: 520;
+  letter-spacing: -0.018em;
+  line-height: 1.12;
+}
+
+:where(a, button):focus-visible {
+  outline: 2px solid var(--color-signal);
+  outline-offset: 2px;
+}
+
+@keyframes check-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.check-in {
+  animation: check-in 260ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .check-in {
+    animation: none;
+  }
 }

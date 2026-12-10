@@ -6,7 +6,10 @@ export function baseOptions(): BaseLayoutProps {
     nav: {
       title: (
         <span className="flex items-center gap-2 font-semibold tracking-tight">
-          <span aria-hidden className="size-2.5 rounded-full bg-fd-primary" />
+          <svg aria-hidden viewBox="0 0 16 16" className="size-4">
+            <circle cx="8" cy="8" r="6.25" fill="none" stroke="currentColor" strokeWidth="1.5" />
+            <circle cx="8" cy="8" r="2.25" fill="currentColor" />
+          </svg>
           {appName}
         </span>
       ),
