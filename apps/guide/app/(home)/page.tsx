@@ -1,8 +1,30 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { AccessCheck } from '@/components/access-check';
 import { SectionHead } from '@/components/section-head';
-import { gitConfig } from '@/lib/shared';
+import { author, gitConfig, guideTitle, siteOrigin, siteUrl } from '@/lib/shared';
+
+export const metadata: Metadata = {
+  title: { absolute: `AI Agent Identity and Access · ${author.name}` },
+  alternates: { canonical: siteUrl },
+};
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    {
+      '@type': 'WebPage',
+      '@id': `${siteUrl}#page`,
+      url: siteUrl,
+      name: 'AI Agent Identity and Access',
+      about: 'Identity and access for AI agents',
+      author: { '@id': `${siteOrigin}/#person` },
+      isPartOf: { '@id': `${siteOrigin}/#website` },
+      hasPart: { '@type': 'TechArticle', name: guideTitle, url: `${siteUrl}/guide` },
+    },
+  ],
+};
 
 const repoUrl = `https://github.com/${gitConfig.user}/${gitConfig.repo}`;
 
@@ -60,6 +82,8 @@ const parts = [
 
 export default function HomePage() {
   return (
+    <>
+    <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
     <main className="mx-auto w-full max-w-[1040px] px-5 pb-28 sm:px-8">
       <section className="grid gap-10 pt-16 pb-14 md:grid-cols-[1.25fr_1fr] md:gap-16 md:pt-24 md:pb-20">
         <div>
@@ -244,6 +268,7 @@ export default function HomePage() {
         </Link>
       </section>
     </main>
+    </>
   );
 }
 

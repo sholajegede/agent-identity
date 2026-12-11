@@ -5,7 +5,7 @@ import { TallyEmbed } from '@/components/tally-embed';
 import { research, siteUrl } from '@/lib/shared';
 
 export const metadata: Metadata = {
-  title: 'Research',
+  title: 'Agent identity developer research',
   description:
     'Developer research on AI agent identity: a 30-minute interview about how you give agents identity and access today.',
   alternates: { canonical: `${siteUrl}/research` },

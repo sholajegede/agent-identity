@@ -11,8 +11,8 @@ const description =
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: `${appName} · ${author.name}`,
-    template: `%s · ${appName}`,
+    default: `AI Agent Identity and Access · ${author.name}`,
+    template: `%s · ${author.name}`,
   },
   description,
   authors: [author],

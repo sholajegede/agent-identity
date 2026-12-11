@@ -11,7 +11,7 @@ import {
 import { createRelativeLink } from 'fumadocs-ui/mdx';
 import { source } from '@/lib/source';
 import { getMDXComponents } from '@/components/mdx';
-import { getPageImageUrl, gitConfig, siteUrl, withBasePath } from '@/lib/shared';
+import { getPageImageUrl, gitConfig, guideTitle, siteOrigin, siteUrl, withBasePath } from '@/lib/shared';
 
 export default async function Page(props: PageProps<'/guide/[[...slug]]'>) {
   const params = await props.params;
@@ -20,9 +20,23 @@ export default async function Page(props: PageProps<'/guide/[[...slug]]'>) {
 
   const { body: MDX, toc } = await page.data.load();
   const markdownUrl = withBasePath(`${page.url}.md`);
+  const url = `${siteUrl}${page.url}`;
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': 'TechArticle',
+    '@id': `${url}#article`,
+    headline: page.data.title,
+    description: page.data.description,
+    url,
+    image: `${siteUrl}${getPageImageUrl(page).url}`,
+    inLanguage: 'en',
+    author: { '@type': 'Person', '@id': `${siteOrigin}/#person`, name: 'Shola Jegede', url: siteOrigin },
+    isPartOf: { '@type': 'CreativeWorkSeries', name: guideTitle, url: `${siteUrl}/guide` },
+  };
 
   return (
     <DocsPage toc={toc} full={page.data.full}>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       <DocsTitle>{page.data.title}</DocsTitle>
       <DocsDescription className="mb-0">{page.data.description}</DocsDescription>
       <div className="flex flex-row items-center gap-2 border-b pb-6">
